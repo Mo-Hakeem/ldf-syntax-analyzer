@@ -129,6 +129,18 @@ class LdfViewProvider implements vscode.CustomTextEditorProvider {
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'openRaw') {
         await vscode.commands.executeCommand('vscode.openWith', document.uri, 'default');
+      } else if (msg.type === 'copy' && typeof msg.text === 'string') {
+        await vscode.env.clipboard.writeText(msg.text);
+      } else if (msg.type === 'exportFile' && typeof msg.content === 'string') {
+        const ext = msg.ext === 'h' ? 'h' : 'csv';
+        const target = await vscode.window.showSaveDialog({
+          defaultUri: vscode.Uri.file(document.uri.fsPath + '.' + ext),
+          filters: { [ext.toUpperCase()]: [ext] },
+        });
+        if (target) {
+          await vscode.workspace.fs.writeFile(target, Buffer.from(msg.content, 'utf8'));
+          void vscode.window.showInformationMessage(`Exported ${target.fsPath}`);
+        }
       } else if (msg.type === 'applyData' && msg.data) {
         const nextText = serializeLdf(msg.data);
         const edit = new vscode.WorkspaceEdit();
