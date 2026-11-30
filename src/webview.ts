@@ -195,7 +195,7 @@ function generateCHeader() {
     }
     lines.push('');
   }
-  return lines.join('\n');
+  return lines.join('\\n');
 }
 
 function esc(s) {
@@ -550,9 +550,7 @@ function renderEncodings(q) {
         '<td><button class="danger" data-delencitem="' + idx + ':' + iIdx + '" type="button">&times;</button></td>' +
       '</tr>';
     });
-    html += '</tbody></table>';
-    }
-    html += '</div>';
+    html += '</tbody></table></div>';
   }
   return html;
 }
@@ -736,7 +734,7 @@ document.getElementById('expHeaderBtn').addEventListener('click', () => {
 document.getElementById('expCsvBtn').addEventListener('click', () => {
   const lines = ['Name,SizeBits,InitValue,Publisher,Subscribers,Encoding'];
   for (const s of DATA.signals) lines.push([JSON.stringify(s.name), s.sizeBits, JSON.stringify(s.initValue), JSON.stringify(s.publisher), JSON.stringify(s.subscribers.join(';')), JSON.stringify(s.encoding || '')].join(','));
-  if (vscode) vscode.postMessage({ type: 'exportFile', ext: 'csv', content: lines.join('\n') });
+  if (vscode) vscode.postMessage({ type: 'exportFile', ext: 'csv', content: lines.join('\\n') });
 });
 
 let searchTimer = null;

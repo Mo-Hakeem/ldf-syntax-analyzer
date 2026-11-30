@@ -1,5 +1,7 @@
 # LinMap — LDF Syntax & Analyzer
 
+![LinMap Preview](https://raw.githubusercontent.com/Mo-Hakeem/ldf-syntax-analyzer/main/screenshots/preview.png)
+
 Syntax highlighting, outline symbols, hover docs, and an interactive **Read-Only / Editable LIN Network Analyzer** for **LIN Description Files** (`.ldf`, LIN 1.3–2.2A).
 
 ---
