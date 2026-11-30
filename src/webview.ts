@@ -143,6 +143,8 @@ const vscode = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : nul
 let DATA = ${payload};
 let activeTab = 'overview';
 let editMode = false;
+let collapsedFrames = new Set();
+let collapsedSchedules = new Set();
 
 const titleEl = document.getElementById('title');
 const searchEl = document.getElementById('search');
@@ -299,7 +301,11 @@ function renderFrames(q) {
     );
 
   let html = '<div class="section-bar"><h3>Frames (' + rows.length + ')</h3>' +
-    (editMode ? '<button class="primary" id="addFrameBtn" type="button">+ Add Frame</button>' : '') + '</div>';
+    '<span style="display:inline-flex;gap:6px;">' +
+      '<button id="expandFramesBtn" type="button">Expand All</button>' +
+      '<button id="collapseFramesBtn" type="button">Collapse All</button>' +
+      (editMode ? '<button class="primary" id="addFrameBtn" type="button">+ Add Frame</button>' : '') +
+    '</span></div>';
   if (rows.length > 250) {
     html += '<div class="muted" style="margin-bottom:6px;">Showing 250 of ' + rows.length.toLocaleString() + ' frames (use filter to narrow)</div>';
   }
@@ -316,16 +322,19 @@ function renderFrames(q) {
         byteSlots[b].push(s.name);
       }
     }
+    const isCol = collapsedFrames.has(idx);
     html += '<div class="card" style="margin-bottom:10px;">';
     if (!editMode) {
-      html += '<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;">' +
+      html += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;' + (isCol ? '' : 'margin-bottom:6px;') + '">' +
+        '<button data-togglefrm="' + idx + '" type="button" style="padding:1px 6px;">' + (isCol ? '&#9656;' : '&#9662;') + '</button>' +
         '<span class="mono sec-name" style="font-size:13px;">' + esc(f.name) + '</span>' +
         '<span class="pill mono">ID ' + idHex + ' (' + f.id + ')</span>' +
         '<span class="mono">Publisher: <strong>' + esc(f.publisher) + '</strong></span>' +
-        '<span class="mono muted">DLC: ' + f.sizeBytes + ' B &bull; ' + esc(f.kind) + '</span>' +
+        '<span class="mono muted">DLC: ' + f.sizeBytes + ' B &bull; ' + f.signals.length + ' signals</span>' +
       '</div>';
     } else {
-      html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">' +
+      html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (isCol ? '' : 'margin-bottom:6px;') + '">' +
+        '<button data-togglefrm="' + idx + '" type="button" style="padding:1px 6px;">' + (isCol ? '&#9656;' : '&#9662;') + '</button>' +
         '<input class="mono sec-name" style="width:160px;" data-frm="' + idx + '" data-k="name" type="text" value="' + esc(f.name) + '">' +
         '<label class="muted">ID <input class="mono" style="width:68px;" data-frm="' + idx + '" data-k="id" type="text" value="' + idHex + '"></label>' +
         '<label class="muted">Pub <input class="mono" style="width:120px;" data-frm="' + idx + '" data-k="publisher" type="text" value="' + esc(f.publisher) + '"></label>' +
@@ -344,6 +353,7 @@ function renderFrames(q) {
       'background:rgba(78,201,176,0.18);border-color:rgba(78,201,176,0.45);',
     ];
     const sigColor = new Map(f.signals.map((s, i) => [s.name, palette[i % palette.length]]));
+    if (!isCol) {
     html += '<div class="bit-grid">' +
         byteSlots.map((names, bIdx) => {
           const st = names.length ? (sigColor.get(names[0]) || '') : '';
@@ -366,7 +376,9 @@ function renderFrames(q) {
         '</tr>';
       }
     });
-    html += '</tbody></table></div>';
+    html += '</tbody></table>';
+    }
+    html += '</div>';
   }
   return html;
 }
@@ -377,18 +389,27 @@ function renderSchedules(q) {
     .filter(({ sc }) => !q || sc.name.toLowerCase().includes(q) || sc.entries.some(e => e.command.toLowerCase().includes(q)));
 
   let html = '<div class="section-bar"><h3>Schedule Tables (' + rows.length + ')</h3>' +
-    (editMode ? '<button class="primary" id="addSchBtn" type="button">+ Add Schedule Table</button>' : '') + '</div>';
+    '<span style="display:inline-flex;gap:6px;">' +
+      '<button id="expandSchBtn" type="button">Expand All</button>' +
+      '<button id="collapseSchBtn" type="button">Collapse All</button>' +
+      (editMode ? '<button class="primary" id="addSchBtn" type="button">+ Add Schedule Table</button>' : '') +
+    '</span></div>';
 
   for (const { sc, idx } of rows) {
     const total = sc.entries.reduce((a, e) => a + (Number(e.delayMs) || 0), 0);
+    const isCol = collapsedSchedules.has(idx);
     html += '<div class="card" style="margin-bottom:10px;">';
     if (!editMode) {
-      html += '<div style="display:flex;justify-content:space-between;margin-bottom:6px;">' +
-        '<span class="mono sec-name" style="font-size:13px;">' + esc(sc.name) + '</span>' +
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;' + (isCol ? '' : 'margin-bottom:6px;') + '">' +
+        '<span style="display:inline-flex;gap:8px;align-items:center;">' +
+          '<button data-togglesch="' + idx + '" type="button" style="padding:1px 6px;">' + (isCol ? '&#9656;' : '&#9662;') + '</button>' +
+          '<span class="mono sec-name" style="font-size:13px;">' + esc(sc.name) + '</span>' +
+        '</span>' +
         '<span class="pill mono">Total cycle: ' + total + ' ms (' + sc.entries.length + ' slots)</span>' +
       '</div>';
     } else {
-      html += '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">' +
+      html += '<div style="display:flex;gap:8px;align-items:center;' + (isCol ? '' : 'margin-bottom:6px;') + '">' +
+        '<button data-togglesch="' + idx + '" type="button" style="padding:1px 6px;">' + (isCol ? '&#9656;' : '&#9662;') + '</button>' +
         '<input class="mono sec-name" style="width:200px;" data-sch="' + idx + '" type="text" value="' + esc(sc.name) + '">' +
         '<span class="pill mono">Total cycle: ' + total + ' ms (' + sc.entries.length + ' slots)</span>' +
         '<span class="right">' +
@@ -397,6 +418,7 @@ function renderSchedules(q) {
         '</span>' +
       '</div>';
     }
+    if (!isCol) {
     html += '<table style="margin:0;"><thead><tr><th class="num" style="width:40px;">#</th><th>Frame / Command</th><th class="num" style="width:120px;">Delay (ms)</th>' + (editMode ? '<th style="width:40px;"></th>' : '') + '</tr></thead><tbody>';
     sc.entries.forEach((e, eIdx) => {
       if (!editMode) {
@@ -410,7 +432,9 @@ function renderSchedules(q) {
         '</tr>';
       }
     });
-    html += '</tbody></table></div>';
+    html += '</tbody></table>';
+    }
+    html += '</div>';
   }
   return html;
 }
@@ -481,7 +505,9 @@ function renderEncodings(q) {
         '<td><button class="danger" data-delencitem="' + idx + ':' + iIdx + '" type="button">&times;</button></td>' +
       '</tr>';
     });
-    html += '</tbody></table></div>';
+    html += '</tbody></table>';
+    }
+    html += '</div>';
   }
   return html;
 }
@@ -575,6 +601,22 @@ contentEl.addEventListener('change', (e) => {
 });
 
 contentEl.addEventListener('click', (e) => {
+  const tf = e.target.closest('[data-togglefrm]');
+  if (tf) {
+    const idx = parseInt(tf.dataset.togglefrm, 10);
+    if (collapsedFrames.has(idx)) collapsedFrames.delete(idx); else collapsedFrames.add(idx);
+    render(); return;
+  }
+  const ts = e.target.closest('[data-togglesch]');
+  if (ts) {
+    const idx = parseInt(ts.dataset.togglesch, 10);
+    if (collapsedSchedules.has(idx)) collapsedSchedules.delete(idx); else collapsedSchedules.add(idx);
+    render(); return;
+  }
+  if (e.target.id === 'expandFramesBtn') { collapsedFrames.clear(); render(); return; }
+  if (e.target.id === 'collapseFramesBtn') { DATA.frames.forEach((_, i) => collapsedFrames.add(i)); render(); return; }
+  if (e.target.id === 'expandSchBtn') { collapsedSchedules.clear(); render(); return; }
+  if (e.target.id === 'collapseSchBtn') { DATA.schedules.forEach((_, i) => collapsedSchedules.add(i)); render(); return; }
   const t = e.target;
   if (t.id === 'addSigBtn') {
     DATA.signals.push({ name: 'NewSignal_' + (DATA.signals.length + 1), sizeBits: 8, initValue: '0', publisher: DATA.master?.name || 'Master', subscribers: DATA.slaves.slice(0, 1) });
