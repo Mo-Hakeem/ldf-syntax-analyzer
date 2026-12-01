@@ -1,0 +1,2 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const {parseLdf}=require('../out/parser.js');const fx=n=>path.join(__dirname,'fixtures',n);
+test('parseLdf heavy sample',()=>{const d=parseLdf(fs.readFileSync(fx('body.lin.ldf'),'utf8'));assert.ok(d.signals.length>=80);assert.ok(d.frames.length>=50);assert.ok(d.schedules.length>=5);assert.ok(d.encodings.length>=5);assert.ok(d.extraBlocks&&d.extraBlocks.length>0);});

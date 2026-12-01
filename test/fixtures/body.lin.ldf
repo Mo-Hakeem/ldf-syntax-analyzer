@@ -1,0 +1,666 @@
+LIN_protocol_version = "2.2";
+LIN_language_version = "2.2";
+LIN_speed = 19.2 kbps;
+Channel_name = "Body_CAN";
+
+Nodes {
+  Master: MasterNode, 5.0 ms, 1.0 ms;
+  Slaves: SlaveNode1, SlaveNode2, SlaveNode3, SlaveNode4;
+}
+
+Signals {
+  Sig_Speed_0: 8, 0, Publisher0, SubscriberA, SubscriberB0;
+  Sig_Temp_1: 16, 0, Publisher1, SubscriberA, SubscriberB1;
+  Sig_Voltage_2: 24, 0, Publisher2, SubscriberA, SubscriberB2;
+  Sig_Current_3: 32, 0, Publisher3, SubscriberA, SubscriberB0;
+  Sig_Status_4: 8, 0, Publisher4, SubscriberA, SubscriberB1;
+  Sig_Counter_5: 16, 0, Publisher0, SubscriberA, SubscriberB2;
+  Sig_Flags_6: 24, 0, Publisher1, SubscriberA, SubscriberB0;
+  Sig_Pressure_7: 32, 0, Publisher2, SubscriberA, SubscriberB1;
+  Sig_Speed_8: 8, 0, Publisher3, SubscriberA, SubscriberB2;
+  Sig_Temp_9: 16, 0, Publisher4, SubscriberA, SubscriberB0;
+  Sig_Voltage_10: 24, 0, Publisher0, SubscriberA, SubscriberB1;
+  Sig_Current_11: 32, 0, Publisher1, SubscriberA, SubscriberB2;
+  Sig_Status_12: 8, 0, Publisher2, SubscriberA, SubscriberB0;
+  Sig_Counter_13: 16, 0, Publisher3, SubscriberA, SubscriberB1;
+  Sig_Flags_14: 24, 0, Publisher4, SubscriberA, SubscriberB2;
+  Sig_Pressure_15: 32, 0, Publisher0, SubscriberA, SubscriberB0;
+  Sig_Speed_16: 8, 0, Publisher1, SubscriberA, SubscriberB1;
+  Sig_Temp_17: 16, 0, Publisher2, SubscriberA, SubscriberB2;
+  Sig_Voltage_18: 24, 0, Publisher3, SubscriberA, SubscriberB0;
+  Sig_Current_19: 32, 0, Publisher4, SubscriberA, SubscriberB1;
+  Sig_Status_20: 8, 0, Publisher0, SubscriberA, SubscriberB2;
+  Sig_Counter_21: 16, 0, Publisher1, SubscriberA, SubscriberB0;
+  Sig_Flags_22: 24, 0, Publisher2, SubscriberA, SubscriberB1;
+  Sig_Pressure_23: 32, 0, Publisher3, SubscriberA, SubscriberB2;
+  Sig_Speed_24: 8, 0, Publisher4, SubscriberA, SubscriberB0;
+  Sig_Temp_25: 16, 0, Publisher0, SubscriberA, SubscriberB1;
+  Sig_Voltage_26: 24, 0, Publisher1, SubscriberA, SubscriberB2;
+  Sig_Current_27: 32, 0, Publisher2, SubscriberA, SubscriberB0;
+  Sig_Status_28: 8, 0, Publisher3, SubscriberA, SubscriberB1;
+  Sig_Counter_29: 16, 0, Publisher4, SubscriberA, SubscriberB2;
+  Sig_Flags_30: 24, 0, Publisher0, SubscriberA, SubscriberB0;
+  Sig_Pressure_31: 32, 0, Publisher1, SubscriberA, SubscriberB1;
+  Sig_Speed_32: 8, 0, Publisher2, SubscriberA, SubscriberB2;
+  Sig_Temp_33: 16, 0, Publisher3, SubscriberA, SubscriberB0;
+  Sig_Voltage_34: 24, 0, Publisher4, SubscriberA, SubscriberB1;
+  Sig_Current_35: 32, 0, Publisher0, SubscriberA, SubscriberB2;
+  Sig_Status_36: 8, 0, Publisher1, SubscriberA, SubscriberB0;
+  Sig_Counter_37: 16, 0, Publisher2, SubscriberA, SubscriberB1;
+  Sig_Flags_38: 24, 0, Publisher3, SubscriberA, SubscriberB2;
+  Sig_Pressure_39: 32, 0, Publisher4, SubscriberA, SubscriberB0;
+  Sig_Speed_40: 8, 0, Publisher0, SubscriberA, SubscriberB1;
+  Sig_Temp_41: 16, 0, Publisher1, SubscriberA, SubscriberB2;
+  Sig_Voltage_42: 24, 0, Publisher2, SubscriberA, SubscriberB0;
+  Sig_Current_43: 32, 0, Publisher3, SubscriberA, SubscriberB1;
+  Sig_Status_44: 8, 0, Publisher4, SubscriberA, SubscriberB2;
+  Sig_Counter_45: 16, 0, Publisher0, SubscriberA, SubscriberB0;
+  Sig_Flags_46: 24, 0, Publisher1, SubscriberA, SubscriberB1;
+  Sig_Pressure_47: 32, 0, Publisher2, SubscriberA, SubscriberB2;
+  Sig_Speed_48: 8, 0, Publisher3, SubscriberA, SubscriberB0;
+  Sig_Temp_49: 16, 0, Publisher4, SubscriberA, SubscriberB1;
+  Sig_Voltage_50: 24, 0, Publisher0, SubscriberA, SubscriberB2;
+  Sig_Current_51: 32, 0, Publisher1, SubscriberA, SubscriberB0;
+  Sig_Status_52: 8, 0, Publisher2, SubscriberA, SubscriberB1;
+  Sig_Counter_53: 16, 0, Publisher3, SubscriberA, SubscriberB2;
+  Sig_Flags_54: 24, 0, Publisher4, SubscriberA, SubscriberB0;
+  Sig_Pressure_55: 32, 0, Publisher0, SubscriberA, SubscriberB1;
+  Sig_Speed_56: 8, 0, Publisher1, SubscriberA, SubscriberB2;
+  Sig_Temp_57: 16, 0, Publisher2, SubscriberA, SubscriberB0;
+  Sig_Voltage_58: 24, 0, Publisher3, SubscriberA, SubscriberB1;
+  Sig_Current_59: 32, 0, Publisher4, SubscriberA, SubscriberB2;
+  Sig_Status_60: 8, 0, Publisher0, SubscriberA, SubscriberB0;
+  Sig_Counter_61: 16, 0, Publisher1, SubscriberA, SubscriberB1;
+  Sig_Flags_62: 24, 0, Publisher2, SubscriberA, SubscriberB2;
+  Sig_Pressure_63: 32, 0, Publisher3, SubscriberA, SubscriberB0;
+  Sig_Speed_64: 8, 0, Publisher4, SubscriberA, SubscriberB1;
+  Sig_Temp_65: 16, 0, Publisher0, SubscriberA, SubscriberB2;
+  Sig_Voltage_66: 24, 0, Publisher1, SubscriberA, SubscriberB0;
+  Sig_Current_67: 32, 0, Publisher2, SubscriberA, SubscriberB1;
+  Sig_Status_68: 8, 0, Publisher3, SubscriberA, SubscriberB2;
+  Sig_Counter_69: 16, 0, Publisher4, SubscriberA, SubscriberB0;
+  Sig_Flags_70: 24, 0, Publisher0, SubscriberA, SubscriberB1;
+  Sig_Pressure_71: 32, 0, Publisher1, SubscriberA, SubscriberB2;
+  Sig_Speed_72: 8, 0, Publisher2, SubscriberA, SubscriberB0;
+  Sig_Temp_73: 16, 0, Publisher3, SubscriberA, SubscriberB1;
+  Sig_Voltage_74: 24, 0, Publisher4, SubscriberA, SubscriberB2;
+  Sig_Current_75: 32, 0, Publisher0, SubscriberA, SubscriberB0;
+  Sig_Status_76: 8, 0, Publisher1, SubscriberA, SubscriberB1;
+  Sig_Counter_77: 16, 0, Publisher2, SubscriberA, SubscriberB2;
+  Sig_Flags_78: 24, 0, Publisher3, SubscriberA, SubscriberB0;
+  Sig_Pressure_79: 32, 0, Publisher4, SubscriberA, SubscriberB1;
+  Sig_Speed_80: 8, 0, Publisher0, SubscriberA, SubscriberB2;
+  Sig_Temp_81: 16, 0, Publisher1, SubscriberA, SubscriberB0;
+  Sig_Voltage_82: 24, 0, Publisher2, SubscriberA, SubscriberB1;
+  Sig_Current_83: 32, 0, Publisher3, SubscriberA, SubscriberB2;
+  Sig_Status_84: 8, 0, Publisher4, SubscriberA, SubscriberB0;
+  Sig_Counter_85: 16, 0, Publisher0, SubscriberA, SubscriberB1;
+  Sig_Flags_86: 24, 0, Publisher1, SubscriberA, SubscriberB2;
+  Sig_Pressure_87: 32, 0, Publisher2, SubscriberA, SubscriberB0;
+  Sig_Speed_88: 8, 0, Publisher3, SubscriberA, SubscriberB1;
+  Sig_Temp_89: 16, 0, Publisher4, SubscriberA, SubscriberB2;
+}
+
+Frames {
+  Frame_0: 0x0010, Publisher0, 8 {
+    Sig_Speed_0, 0;
+    Sig_Temp_1, 8;
+    Sig_Voltage_2, 16;
+  }
+  Frame_1: 0x0011, Publisher1, 8 {
+    Sig_Current_3, 0;
+    Sig_Status_4, 8;
+    Sig_Counter_5, 16;
+    Sig_Flags_6, 24;
+  }
+  Frame_2: 0x0012, Publisher2, 8 {
+    Sig_Flags_6, 0;
+    Sig_Pressure_7, 8;
+    Sig_Speed_8, 16;
+    Sig_Temp_9, 24;
+    Sig_Voltage_10, 32;
+  }
+  Frame_3: 0x0013, Publisher3, 8 {
+    Sig_Temp_9, 0;
+    Sig_Voltage_10, 8;
+    Sig_Current_11, 16;
+    Sig_Status_12, 24;
+    Sig_Counter_13, 32;
+    Sig_Flags_14, 40;
+  }
+  Frame_4: 0x0014, Publisher4, 8 {
+    Sig_Status_12, 0;
+    Sig_Counter_13, 8;
+    Sig_Flags_14, 16;
+  }
+  Frame_5: 0x0015, Publisher0, 8 {
+    Sig_Pressure_15, 0;
+    Sig_Speed_16, 8;
+    Sig_Temp_17, 16;
+    Sig_Voltage_18, 24;
+  }
+  Frame_6: 0x0016, Publisher1, 8 {
+    Sig_Voltage_18, 0;
+    Sig_Current_19, 8;
+    Sig_Status_20, 16;
+    Sig_Counter_21, 24;
+    Sig_Flags_22, 32;
+  }
+  Frame_7: 0x0017, Publisher2, 8 {
+    Sig_Counter_21, 0;
+    Sig_Flags_22, 8;
+    Sig_Pressure_23, 16;
+    Sig_Speed_24, 24;
+    Sig_Temp_25, 32;
+    Sig_Voltage_26, 40;
+  }
+  Frame_8: 0x0018, Publisher3, 8 {
+    Sig_Speed_24, 0;
+    Sig_Temp_25, 8;
+    Sig_Voltage_26, 16;
+  }
+  Frame_9: 0x0019, Publisher4, 8 {
+    Sig_Current_27, 0;
+    Sig_Status_28, 8;
+    Sig_Counter_29, 16;
+    Sig_Flags_30, 24;
+  }
+  Frame_10: 0x001a, Publisher0, 8 {
+    Sig_Flags_30, 0;
+    Sig_Pressure_31, 8;
+    Sig_Speed_32, 16;
+    Sig_Temp_33, 24;
+    Sig_Voltage_34, 32;
+  }
+  Frame_11: 0x001b, Publisher1, 8 {
+    Sig_Temp_33, 0;
+    Sig_Voltage_34, 8;
+    Sig_Current_35, 16;
+    Sig_Status_36, 24;
+    Sig_Counter_37, 32;
+    Sig_Flags_38, 40;
+  }
+  Frame_12: 0x001c, Publisher2, 8 {
+    Sig_Status_36, 0;
+    Sig_Counter_37, 8;
+    Sig_Flags_38, 16;
+  }
+  Frame_13: 0x001d, Publisher3, 8 {
+    Sig_Pressure_39, 0;
+    Sig_Speed_40, 8;
+    Sig_Temp_41, 16;
+    Sig_Voltage_42, 24;
+  }
+  Frame_14: 0x001e, Publisher4, 8 {
+    Sig_Voltage_42, 0;
+    Sig_Current_43, 8;
+    Sig_Status_44, 16;
+    Sig_Counter_45, 24;
+    Sig_Flags_46, 32;
+  }
+  Frame_15: 0x001f, Publisher0, 8 {
+    Sig_Counter_45, 0;
+    Sig_Flags_46, 8;
+    Sig_Pressure_47, 16;
+    Sig_Speed_48, 24;
+    Sig_Temp_49, 32;
+    Sig_Voltage_50, 40;
+  }
+  Frame_16: 0x0020, Publisher1, 8 {
+    Sig_Speed_48, 0;
+    Sig_Temp_49, 8;
+    Sig_Voltage_50, 16;
+  }
+  Frame_17: 0x0021, Publisher2, 8 {
+    Sig_Current_51, 0;
+    Sig_Status_52, 8;
+    Sig_Counter_53, 16;
+    Sig_Flags_54, 24;
+  }
+  Frame_18: 0x0022, Publisher3, 8 {
+    Sig_Flags_54, 0;
+    Sig_Pressure_55, 8;
+    Sig_Speed_56, 16;
+    Sig_Temp_57, 24;
+    Sig_Voltage_58, 32;
+  }
+  Frame_19: 0x0023, Publisher4, 8 {
+    Sig_Temp_57, 0;
+    Sig_Voltage_58, 8;
+    Sig_Current_59, 16;
+    Sig_Status_60, 24;
+    Sig_Counter_61, 32;
+    Sig_Flags_62, 40;
+  }
+  Frame_20: 0x0024, Publisher0, 8 {
+    Sig_Status_60, 0;
+    Sig_Counter_61, 8;
+    Sig_Flags_62, 16;
+  }
+  Frame_21: 0x0025, Publisher1, 8 {
+    Sig_Pressure_63, 0;
+    Sig_Speed_64, 8;
+    Sig_Temp_65, 16;
+    Sig_Voltage_66, 24;
+  }
+  Frame_22: 0x0026, Publisher2, 8 {
+    Sig_Voltage_66, 0;
+    Sig_Current_67, 8;
+    Sig_Status_68, 16;
+    Sig_Counter_69, 24;
+    Sig_Flags_70, 32;
+  }
+  Frame_23: 0x0027, Publisher3, 8 {
+    Sig_Counter_69, 0;
+    Sig_Flags_70, 8;
+    Sig_Pressure_71, 16;
+    Sig_Speed_72, 24;
+    Sig_Temp_73, 32;
+    Sig_Voltage_74, 40;
+  }
+  Frame_24: 0x0028, Publisher4, 8 {
+    Sig_Speed_72, 0;
+    Sig_Temp_73, 8;
+    Sig_Voltage_74, 16;
+  }
+  Frame_25: 0x0029, Publisher0, 8 {
+    Sig_Current_75, 0;
+    Sig_Status_76, 8;
+    Sig_Counter_77, 16;
+    Sig_Flags_78, 24;
+  }
+  Frame_26: 0x002a, Publisher1, 8 {
+    Sig_Flags_78, 0;
+    Sig_Pressure_79, 8;
+    Sig_Speed_80, 16;
+    Sig_Temp_81, 24;
+    Sig_Voltage_82, 32;
+  }
+  Frame_27: 0x002b, Publisher2, 8 {
+    Sig_Temp_81, 0;
+    Sig_Voltage_82, 8;
+    Sig_Current_83, 16;
+    Sig_Status_84, 24;
+    Sig_Counter_85, 32;
+    Sig_Flags_86, 40;
+  }
+  Frame_28: 0x002c, Publisher3, 8 {
+    Sig_Status_84, 0;
+    Sig_Counter_85, 8;
+    Sig_Flags_86, 16;
+  }
+  Frame_29: 0x002d, Publisher4, 8 {
+    Sig_Pressure_87, 0;
+    Sig_Speed_88, 8;
+    Sig_Temp_89, 16;
+    Sig_Speed_0, 24;
+  }
+  Frame_30: 0x002e, Publisher0, 8 {
+    Sig_Speed_0, 0;
+    Sig_Temp_1, 8;
+    Sig_Voltage_2, 16;
+    Sig_Current_3, 24;
+    Sig_Status_4, 32;
+  }
+  Frame_31: 0x002f, Publisher1, 8 {
+    Sig_Current_3, 0;
+    Sig_Status_4, 8;
+    Sig_Counter_5, 16;
+    Sig_Flags_6, 24;
+    Sig_Pressure_7, 32;
+    Sig_Speed_8, 40;
+  }
+  Frame_32: 0x0030, Publisher2, 8 {
+    Sig_Flags_6, 0;
+    Sig_Pressure_7, 8;
+    Sig_Speed_8, 16;
+  }
+  Frame_33: 0x0031, Publisher3, 8 {
+    Sig_Temp_9, 0;
+    Sig_Voltage_10, 8;
+    Sig_Current_11, 16;
+    Sig_Status_12, 24;
+  }
+  Frame_34: 0x0032, Publisher4, 8 {
+    Sig_Status_12, 0;
+    Sig_Counter_13, 8;
+    Sig_Flags_14, 16;
+    Sig_Pressure_15, 24;
+    Sig_Speed_16, 32;
+  }
+  Frame_35: 0x0033, Publisher0, 8 {
+    Sig_Pressure_15, 0;
+    Sig_Speed_16, 8;
+    Sig_Temp_17, 16;
+    Sig_Voltage_18, 24;
+    Sig_Current_19, 32;
+    Sig_Status_20, 40;
+  }
+  Frame_36: 0x0034, Publisher1, 8 {
+    Sig_Voltage_18, 0;
+    Sig_Current_19, 8;
+    Sig_Status_20, 16;
+  }
+  Frame_37: 0x0035, Publisher2, 8 {
+    Sig_Counter_21, 0;
+    Sig_Flags_22, 8;
+    Sig_Pressure_23, 16;
+    Sig_Speed_24, 24;
+  }
+  Frame_38: 0x0036, Publisher3, 8 {
+    Sig_Speed_24, 0;
+    Sig_Temp_25, 8;
+    Sig_Voltage_26, 16;
+    Sig_Current_27, 24;
+    Sig_Status_28, 32;
+  }
+  Frame_39: 0x0037, Publisher4, 8 {
+    Sig_Current_27, 0;
+    Sig_Status_28, 8;
+    Sig_Counter_29, 16;
+    Sig_Flags_30, 24;
+    Sig_Pressure_31, 32;
+    Sig_Speed_32, 40;
+  }
+  Frame_40: 0x0038, Publisher0, 8 {
+    Sig_Flags_30, 0;
+    Sig_Pressure_31, 8;
+    Sig_Speed_32, 16;
+  }
+  Frame_41: 0x0039, Publisher1, 8 {
+    Sig_Temp_33, 0;
+    Sig_Voltage_34, 8;
+    Sig_Current_35, 16;
+    Sig_Status_36, 24;
+  }
+  Frame_42: 0x003a, Publisher2, 8 {
+    Sig_Status_36, 0;
+    Sig_Counter_37, 8;
+    Sig_Flags_38, 16;
+    Sig_Pressure_39, 24;
+    Sig_Speed_40, 32;
+  }
+  Frame_43: 0x003b, Publisher3, 8 {
+    Sig_Pressure_39, 0;
+    Sig_Speed_40, 8;
+    Sig_Temp_41, 16;
+    Sig_Voltage_42, 24;
+    Sig_Current_43, 32;
+    Sig_Status_44, 40;
+  }
+  Frame_44: 0x003c, Publisher4, 8 {
+    Sig_Voltage_42, 0;
+    Sig_Current_43, 8;
+    Sig_Status_44, 16;
+  }
+}
+
+Diagnostic_frames {
+  Diag_Frame_0: 0x0060, MasterNode, 8 {
+    Sig_Speed_0, 0;
+    Sig_Temp_1, 16;
+    Sig_Voltage_2, 32;
+  }
+  Diag_Frame_1: 0x0061, MasterNode, 8 {
+    Sig_Counter_5, 0;
+    Sig_Flags_6, 16;
+    Sig_Pressure_7, 32;
+  }
+  Diag_Frame_2: 0x0062, MasterNode, 8 {
+    Sig_Voltage_10, 0;
+    Sig_Current_11, 16;
+    Sig_Status_12, 32;
+  }
+  Diag_Frame_3: 0x0063, MasterNode, 8 {
+    Sig_Pressure_15, 0;
+    Sig_Speed_16, 16;
+    Sig_Temp_17, 32;
+  }
+  Diag_Frame_4: 0x0064, MasterNode, 8 {
+    Sig_Status_20, 0;
+    Sig_Counter_21, 16;
+    Sig_Flags_22, 32;
+  }
+  Diag_Frame_5: 0x0065, MasterNode, 8 {
+    Sig_Temp_25, 0;
+    Sig_Voltage_26, 16;
+    Sig_Current_27, 32;
+  }
+  Diag_Frame_6: 0x0066, MasterNode, 8 {
+    Sig_Flags_30, 0;
+    Sig_Pressure_31, 16;
+    Sig_Speed_32, 32;
+  }
+  Diag_Frame_7: 0x0067, MasterNode, 8 {
+    Sig_Current_35, 0;
+    Sig_Status_36, 16;
+    Sig_Counter_37, 32;
+  }
+}
+
+Sporadic_frames {
+  Sporadic_Frame_0: 0x70, Publisher1, 8 { Sig_0, 0; Sig_1, 8; }
+}
+
+Event_triggered_frames {
+  Event_Frame_0: 0x71, Publisher2, 8 { Sig_2, 0; Sig_3, 8; }
+}
+
+Signal_groups {
+  Group_0 { Sig_0, Sig_1, Sig_2; }
+  Group_1 { Sig_10, Sig_11, Sig_12; }
+}
+
+Node_attributes {
+  Node_0 {
+    LIN_protocol="2.2";
+    configured_NAD=0x10;
+    initial_NAD=0x20;
+    product_id=0x1000;
+    response_error=0x0;
+    P2_min=50 ms;
+    ST_min=10 ms;
+    N_As_timeout=100 ms;
+    N_Cr_timeout=1000 ms;
+    fault_state_signals=Sig_0;
+    configurable_frames {
+      Frame_0;
+      Diag_Frame_0;
+    }
+  }
+  Node_1 {
+    LIN_protocol="2.2";
+    configured_NAD=0x11;
+    initial_NAD=0x21;
+    product_id=0x1001;
+    response_error=0x0;
+    P2_min=50 ms;
+    ST_min=10 ms;
+    N_As_timeout=100 ms;
+    N_Cr_timeout=1000 ms;
+    fault_state_signals=Sig_1;
+    configurable_frames {
+      Frame_1;
+      Diag_Frame_1;
+    }
+  }
+  Node_2 {
+    LIN_protocol="2.2";
+    configured_NAD=0x12;
+    initial_NAD=0x22;
+    product_id=0x1002;
+    response_error=0x0;
+    P2_min=50 ms;
+    ST_min=10 ms;
+    N_As_timeout=100 ms;
+    N_Cr_timeout=1000 ms;
+    fault_state_signals=Sig_2;
+    configurable_frames {
+      Frame_2;
+      Diag_Frame_2;
+    }
+  }
+  Node_3 {
+    LIN_protocol="2.2";
+    configured_NAD=0x13;
+    initial_NAD=0x23;
+    product_id=0x1003;
+    response_error=0x0;
+    P2_min=50 ms;
+    ST_min=10 ms;
+    N_As_timeout=100 ms;
+    N_Cr_timeout=1000 ms;
+    fault_state_signals=Sig_3;
+    configurable_frames {
+      Frame_3;
+      Diag_Frame_3;
+    }
+  }
+  Node_4 {
+    LIN_protocol="2.2";
+    configured_NAD=0x14;
+    initial_NAD=0x24;
+    product_id=0x1004;
+    response_error=0x0;
+    P2_min=50 ms;
+    ST_min=10 ms;
+    N_As_timeout=100 ms;
+    N_Cr_timeout=1000 ms;
+    fault_state_signals=Sig_4;
+    configurable_frames {
+      Frame_4;
+      Diag_Frame_4;
+    }
+  }
+  Node_5 {
+    LIN_protocol="2.2";
+    configured_NAD=0x15;
+    initial_NAD=0x25;
+    product_id=0x1005;
+    response_error=0x0;
+    P2_min=50 ms;
+    ST_min=10 ms;
+    N_As_timeout=100 ms;
+    N_Cr_timeout=1000 ms;
+    fault_state_signals=Sig_5;
+    configurable_frames {
+      Frame_5;
+      Diag_Frame_5;
+    }
+  }
+}
+
+Schedule_tables {
+  Schedule_0 {
+    Frame_0 delay 10 ms;
+    Frame_1 delay 15 ms;
+    Frame_2 delay 20 ms;
+    Frame_3 delay 25 ms;
+    Frame_4 delay 10 ms;
+    Frame_5 delay 15 ms;
+    Frame_6 delay 20 ms;
+    Frame_7 delay 25 ms;
+    Frame_8 delay 10 ms;
+    Frame_9 delay 15 ms;
+    Frame_10 delay 20 ms;
+    Frame_11 delay 25 ms;
+  }
+  Schedule_1 {
+    Frame_1 delay 10 ms;
+    Frame_2 delay 15 ms;
+    Frame_3 delay 20 ms;
+    Frame_4 delay 25 ms;
+    Frame_5 delay 10 ms;
+    Frame_6 delay 15 ms;
+    Frame_7 delay 20 ms;
+    Frame_8 delay 25 ms;
+    Frame_9 delay 10 ms;
+    Frame_10 delay 15 ms;
+    Frame_11 delay 20 ms;
+    Frame_12 delay 25 ms;
+  }
+  Schedule_2 {
+    Frame_2 delay 10 ms;
+    Frame_3 delay 15 ms;
+    Frame_4 delay 20 ms;
+    Frame_5 delay 25 ms;
+    Frame_6 delay 10 ms;
+    Frame_7 delay 15 ms;
+    Frame_8 delay 20 ms;
+    Frame_9 delay 25 ms;
+    Frame_10 delay 10 ms;
+    Frame_11 delay 15 ms;
+    Frame_12 delay 20 ms;
+    Frame_13 delay 25 ms;
+  }
+  Schedule_3 {
+    Frame_3 delay 10 ms;
+    Frame_4 delay 15 ms;
+    Frame_5 delay 20 ms;
+    Frame_6 delay 25 ms;
+    Frame_7 delay 10 ms;
+    Frame_8 delay 15 ms;
+    Frame_9 delay 20 ms;
+    Frame_10 delay 25 ms;
+    Frame_11 delay 10 ms;
+    Frame_12 delay 15 ms;
+    Frame_13 delay 20 ms;
+    Frame_14 delay 25 ms;
+  }
+  Schedule_4 {
+    Frame_4 delay 10 ms;
+    Frame_5 delay 15 ms;
+    Frame_6 delay 20 ms;
+    Frame_7 delay 25 ms;
+    Frame_8 delay 10 ms;
+    Frame_9 delay 15 ms;
+    Frame_10 delay 20 ms;
+    Frame_11 delay 25 ms;
+    Frame_12 delay 10 ms;
+    Frame_13 delay 15 ms;
+    Frame_14 delay 20 ms;
+    Frame_15 delay 25 ms;
+  }
+}
+
+Signal_encoding_types {
+  Encoding_0 {
+    physical_value, -40, 125, 0.1, -40, "degC";
+    logical_value, 0, "Off";
+    logical_value, 1, "On";
+  }
+  Encoding_1 {
+    physical_value, -40, 125, 0.1, -40, "degC";
+    logical_value, 0, "Off";
+    logical_value, 1, "On";
+  }
+  Encoding_2 {
+    physical_value, -40, 125, 0.1, -40, "degC";
+    logical_value, 0, "Off";
+    logical_value, 1, "On";
+  }
+  Encoding_3 {
+    physical_value, -40, 125, 0.1, -40, "degC";
+    logical_value, 0, "Off";
+    logical_value, 1, "On";
+  }
+  Encoding_4 {
+    physical_value, -40, 125, 0.1, -40, "degC";
+    logical_value, 0, "Off";
+    logical_value, 1, "On";
+  }
+  Encoding_5 {
+    physical_value, -40, 125, 0.1, -40, "degC";
+    logical_value, 0, "Off";
+    logical_value, 1, "On";
+  }
+}
+
+Signal_representation {
+  Encoding_0: Sig_Speed_0, Sig_Temp_1, Sig_Voltage_2, Sig_Current_3, Sig_Status_4, Sig_Counter_5, Sig_Flags_6, Sig_Pressure_7;
+  Encoding_1: Sig_Voltage_10, Sig_Current_11, Sig_Status_12, Sig_Counter_13, Sig_Flags_14, Sig_Pressure_15, Sig_Speed_16, Sig_Temp_17;
+  Encoding_2: Sig_Status_20, Sig_Counter_21, Sig_Flags_22, Sig_Pressure_23, Sig_Speed_24, Sig_Temp_25, Sig_Voltage_26, Sig_Current_27;
+  Encoding_3: Sig_Flags_30, Sig_Pressure_31, Sig_Speed_32, Sig_Temp_33, Sig_Voltage_34, Sig_Current_35, Sig_Status_36, Sig_Counter_37;
+  Encoding_4: Sig_Speed_40, Sig_Temp_41, Sig_Voltage_42, Sig_Current_43, Sig_Status_44, Sig_Counter_45, Sig_Flags_46, Sig_Pressure_47;
+  Encoding_5: Sig_Voltage_50, Sig_Current_51, Sig_Status_52, Sig_Counter_53, Sig_Flags_54, Sig_Pressure_55, Sig_Speed_56, Sig_Temp_57;
+}
