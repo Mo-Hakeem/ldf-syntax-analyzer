@@ -1,6 +1,6 @@
 import { ParsedLdf } from './parser';
 
-export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string): string {
+export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string, editable = true): string {
   const payload = JSON.stringify({ fileName, ...parsed }).replace(/<\//g, '<\\/');
 
   return `<!DOCTYPE html>
@@ -143,7 +143,7 @@ export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string): strin
     <span class="muted" id="syncStatus"></span>
     <button id="expHeaderBtn" type="button">Export C Header</button>
     <button id="expCsvBtn" type="button">Export CSV</button>
-    <button id="toggleEditBtn" type="button">Enable Editing</button>
+    ${editable ? '<button id="toggleEditBtn" type="button">Enable Editing</button>' : '<span class="muted">Read-only analyzer</span>'}
     <button id="openRawBtn" type="button">Edit Raw Text</button>
   </span>
 </div>
@@ -742,12 +742,14 @@ searchEl.addEventListener('input', () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(render, 120);
 });
-toggleEditBtn.addEventListener('click', () => {
-  editMode = !editMode;
-  toggleEditBtn.textContent = editMode ? 'Lock (Read-Only)' : 'Enable Editing';
-  toggleEditBtn.classList.toggle('primary', editMode);
-  render();
-});
+if (toggleEditBtn) {
+  toggleEditBtn.addEventListener('click', () => {
+    editMode = !editMode;
+    toggleEditBtn.textContent = editMode ? 'Lock (Read-Only)' : 'Enable Editing';
+    toggleEditBtn.classList.toggle('primary', editMode);
+    render();
+  });
+}
 document.getElementById('openRawBtn').addEventListener('click', () => {
   if (vscode) vscode.postMessage({ type: 'openRaw' });
 });

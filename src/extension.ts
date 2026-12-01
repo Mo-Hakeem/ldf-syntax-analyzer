@@ -1,6 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { parseLdf, serializeLdf } from './parser';
+import { parseLdf } from './parser';
 import { getLdfWebviewContent } from './webview';
 
 const LDF_KEYWORD_DOCS: Record<string, string> = {
@@ -121,9 +121,8 @@ class LdfViewProvider implements vscode.CustomTextEditorProvider {
     webviewPanel.webview.options = { enableScripts: true };
     const baseName = path.basename(document.uri.fsPath) || document.uri.fsPath;
 
-    let ignoreNextChange = false;
     const initialParsed = parseLdf(document.getText());
-    webviewPanel.webview.html = getLdfWebviewContent(initialParsed, baseName);
+    webviewPanel.webview.html = getLdfWebviewContent(initialParsed, baseName, false);
 
     const msgSub = webviewPanel.webview.onDidReceiveMessage(async (msg) => {
       if (!msg || typeof msg !== 'object') return;
@@ -141,25 +140,11 @@ class LdfViewProvider implements vscode.CustomTextEditorProvider {
           await vscode.workspace.fs.writeFile(target, Buffer.from(msg.content, 'utf8'));
           void vscode.window.showInformationMessage(`Exported ${target.fsPath}`);
         }
-      } else if (msg.type === 'applyData' && msg.data) {
-        const nextText = serializeLdf(msg.data);
-        const edit = new vscode.WorkspaceEdit();
-        const fullRange = new vscode.Range(
-          document.positionAt(0),
-          document.positionAt(document.getText().length)
-        );
-        edit.replace(document.uri, fullRange, nextText);
-        ignoreNextChange = true;
-        await vscode.workspace.applyEdit(edit);
       }
     });
 
     const changeSub = vscode.workspace.onDidChangeTextDocument((e) => {
       if (e.document.uri.toString() !== document.uri.toString()) return;
-      if (ignoreNextChange) {
-        ignoreNextChange = false;
-        return;
-      }
       const parsed = parseLdf(document.getText());
       void webviewPanel.webview.postMessage({
         type: 'update',
