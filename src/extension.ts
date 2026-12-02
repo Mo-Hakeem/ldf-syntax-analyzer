@@ -143,16 +143,26 @@ class LdfViewProvider implements vscode.CustomTextEditorProvider {
       }
     });
 
+    let changeTimer: ReturnType<typeof setTimeout> | undefined;
     const changeSub = vscode.workspace.onDidChangeTextDocument((e) => {
       if (e.document.uri.toString() !== document.uri.toString()) return;
-      const parsed = parseLdf(document.getText());
-      void webviewPanel.webview.postMessage({
-        type: 'update',
-        payload: { fileName: baseName, ...parsed },
-      });
+      if (changeTimer) clearTimeout(changeTimer);
+      changeTimer = setTimeout(() => {
+        changeTimer = undefined;
+        try {
+          const parsed = parseLdf(document.getText());
+          void webviewPanel.webview.postMessage({
+            type: 'update',
+            payload: { fileName: baseName, ...parsed },
+          });
+        } catch {
+          // Keep the last good payload when the in-progress text does not parse.
+        }
+      }, 250);
     });
 
     webviewPanel.onDidDispose(() => {
+      if (changeTimer) clearTimeout(changeTimer);
       changeSub.dispose();
       msgSub.dispose();
     });
