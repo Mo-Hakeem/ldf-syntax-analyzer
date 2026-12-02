@@ -138,6 +138,8 @@ export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string, editab
   .ldf-out { width:100%; display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
   .ldf-sv { display:inline-flex; gap:4px; align-items:center; }
   .ldf-sv input { width:70px; }
+  .sch-timeline { display:flex; height:22px; border-radius:4px; overflow:hidden; margin-top:8px; border:1px solid var(--vscode-panel-border,#3c3c3c); }
+  .sch-slot { display:flex; align-items:center; justify-content:center; font-size:9px; color:#fff; overflow:hidden; white-space:nowrap; min-width:2px; }
 </style>
 </head>
 <body>
@@ -491,10 +493,23 @@ function renderSchedules(q) {
       }
     });
     html += '</tbody></table>';
+    if (!editMode) html += scheduleTimelineHtml(sc);
     }
     html += '</div>';
   }
   return html;
+}
+
+function scheduleTimelineHtml(sc) {
+  const total = sc.entries.reduce((a, e) => a + (Number(e.delayMs) || 0), 0);
+  if (!total) return '';
+  const palette = ['#4ec9b0','#ce9178','#569cd6','#dcdcaa','#c586c0','#f48771','#6a9955','#d16969'];
+  const slots = sc.entries.map((e, i) => {
+    const w = Math.max(0.5, (Number(e.delayMs) || 0) / total * 100);
+    return '<div class="sch-slot" style="width:' + w.toFixed(2) + '%;background:' + palette[i % palette.length] + ';" title="' + esc(e.command) + ' — ' + e.delayMs + ' ms">' +
+      (w > 6 ? esc(e.command) : '') + '</div>';
+  }).join('');
+  return '<div class="sch-timeline">' + slots + '</div>';
 }
 
 function renderEncodings(q) {
