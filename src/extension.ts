@@ -169,9 +169,69 @@ class LdfViewProvider implements vscode.CustomTextEditorProvider {
   }
 }
 
+const SCHEDULE_COMMANDS = new Set([
+  'MasterReq', 'SlaveResp', 'StopDiag', 'StartDiag', 'GoToSleep', 'Wakeup',
+  'AssignNAD', 'Conditional', 'Unconditional', 'EventTriggered', 'Diagnostic', 'Normal',
+]);
+
+function computeLdfDiagnostics(text: string): vscode.Diagnostic[] {
+  const diags: vscode.Diagnostic[] = [];
+  const lines = text.split(/\r?\n/);
+  const lineOf = (needle: string): number => {
+    for (let i = 0; i < lines.length; i++) if (lines[i].includes(needle)) return i;
+    return 0;
+  };
+  const range = (line: number) => new vscode.Range(line, 0, line, lines[line] ? lines[line].length : 0);
+  const d = parseLdf(text);
+  const sigByName = new Map(d.signals.map(s => [s.name, s]));
+
+  const seenIds = new Map<number, string>();
+  for (const f of d.frames) {
+    const prev = seenIds.get(f.id);
+    if (prev !== undefined) {
+      diags.push(new vscode.Diagnostic(range(lineOf(f.name)), `Duplicate frame ID 0x${f.id.toString(16).toUpperCase()} shared by '${prev}' and '${f.name}'`, vscode.DiagnosticSeverity.Warning));
+    } else seenIds.set(f.id, f.name);
+    for (const fs of f.signals) {
+      const sig = sigByName.get(fs.name);
+      if (!sig) {
+        diags.push(new vscode.Diagnostic(range(lineOf(fs.name)), `Frame '${f.name}' references undefined signal '${fs.name}'`, vscode.DiagnosticSeverity.Warning));
+      } else if (fs.offsetBits + sig.sizeBits > f.sizeBytes * 8) {
+        diags.push(new vscode.Diagnostic(range(lineOf(fs.name)), `Signal '${fs.name}' in frame '${f.name}' exceeds ${f.sizeBytes}-byte payload`, vscode.DiagnosticSeverity.Warning));
+      }
+    }
+  }
+
+  const frameNames = new Set(d.frames.map(f => f.name));
+  const seenSched = new Set<string>();
+  for (const sc of d.schedules) {
+    if (seenSched.has(sc.name)) {
+      diags.push(new vscode.Diagnostic(range(lineOf(sc.name)), `Duplicate schedule table '${sc.name}'`, vscode.DiagnosticSeverity.Warning));
+    } else seenSched.add(sc.name);
+    if (!sc.entries.length) {
+      diags.push(new vscode.Diagnostic(range(lineOf(sc.name)), `Schedule table '${sc.name}' has no entries`, vscode.DiagnosticSeverity.Information));
+    }
+    for (const e of sc.entries) {
+      if (!frameNames.has(e.command) && !SCHEDULE_COMMANDS.has(e.command)) {
+        diags.push(new vscode.Diagnostic(range(lineOf(e.command)), `Schedule '${sc.name}' references unknown frame/command '${e.command}'`, vscode.DiagnosticSeverity.Warning));
+      }
+    }
+  }
+  return diags;
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const selector: vscode.DocumentSelector = { language: 'ldf' };
+  const ldfDiagnostics = vscode.languages.createDiagnosticCollection('linmap');
+  const updateLdf = (doc: vscode.TextDocument) => {
+    if (doc.languageId !== 'ldf') return;
+    ldfDiagnostics.set(doc.uri, computeLdfDiagnostics(doc.getText()));
+  };
+  for (const doc of vscode.workspace.textDocuments) updateLdf(doc);
   context.subscriptions.push(
+    ldfDiagnostics,
+    vscode.workspace.onDidOpenTextDocument(updateLdf),
+    vscode.workspace.onDidChangeTextDocument((e) => updateLdf(e.document)),
+    vscode.workspace.onDidCloseTextDocument((d) => ldfDiagnostics.delete(d.uri)),
     vscode.languages.registerDocumentSymbolProvider(selector, new LdfSymbolProvider()),
     vscode.languages.registerHoverProvider(selector, new LdfHoverProvider()),
     vscode.window.registerCustomEditorProvider(LdfViewProvider.viewType, new LdfViewProvider(), {
