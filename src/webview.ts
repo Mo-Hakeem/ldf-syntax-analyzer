@@ -190,8 +190,10 @@ function generateCHeader() {
     for (const fs of f.signals) {
       const sup = fs.name.toUpperCase().replace(/[^A-Z0-9_]/g, '_');
       const bits = sigMap.get(fs.name)?.sizeBits ?? fs.sizeBits ?? 8;
-      lines.push('#define LIN_SIG_' + sup + '_OFFSET ' + fs.offsetBits + 'u');
-      lines.push('#define LIN_SIG_' + sup + '_BITS ' + bits + 'u');
+      const p = 'LIN_' + up + '_' + sup;
+      lines.push('#define ' + p + '_OFFSET ' + fs.offsetBits + 'u');
+      lines.push('#define ' + p + '_BITS ' + bits + 'u');
+      lines.push('#define ' + p + '_MASK ' + (bits >= 32 ? '0xFFFFFFFFu' : ((1 << bits) - 1) + 'u'));
     }
     lines.push('');
   }
@@ -402,8 +404,9 @@ function renderFrames(q) {
     html += '<div class="bit-grid">' +
         byteSlots.map((names, bIdx) => {
           const st = names.length ? (sigColor.get(names[0]) || '') : '';
+          const label = names.length ? names.slice(0, 2).join(', ') + (names.length > 2 ? ' +' + (names.length - 2) : '') : '';
           return '<div class="bit-cell mono' + (names.length ? '' : ' bit-empty') + '" style="' + st + '" title="' + esc(names.join(', ') || 'unused') + '">' +
-            'B' + bIdx + (names.length ? ': ' + esc(names[0]) : '') +
+            'B' + bIdx + (names.length ? ': ' + esc(label) : '') +
           '</div>';
         }).join('') +
       '</div>' +

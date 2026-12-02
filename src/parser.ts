@@ -174,14 +174,30 @@ export function parseLdf(text: string): ParsedLdf {
     }
   }
 
+  const diagSigBlk = extractBlock(clean, 'Diagnostic_signals');
+  if (diagSigBlk) {
+    for (const stmt of diagSigBlk.split(';')) {
+      const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([0-9]+)\s*,\s*([^,]+)\s*$/.exec(stmt.trim());
+      if (m && !sigMap.has(m[1])) {
+        const sig: LdfSignal = { name: m[1], sizeBits: parseInt(m[2], 10), initValue: m[3].trim(), publisher: '', subscribers: [] };
+        signals.push(sig);
+        sigMap.set(sig.name, sig);
+      }
+    }
+  }
+
   // Frames
   const frames: LdfFrame[] = [];
   const parseFrameBlock = (blkName: string, kind: LdfFrame['kind']) => {
     const blk = extractBlock(clean, blkName);
     if (!blk) return;
     for (const sub of splitNamedSubblocks(blk)) {
-      const hdr = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(0x[0-9a-fA-F]+|[0-9]+)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([0-9]+)$/.exec(sub.name);
+      const hdr = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(0x[0-9a-fA-F]+|[0-9]+)(?:\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([0-9]+))?$/.exec(sub.name);
       if (!hdr) continue;
+      const isDiag = kind === 'diagnostic';
+      if (!isDiag && (!hdr[3] || !hdr[4])) continue;
+      const publisher = hdr[3] ?? (hdr[1] === 'MasterReq' ? 'Master' : hdr[1] === 'SlaveResp' ? 'Slave' : '');
+      const sizeBytes = hdr[4] ? parseInt(hdr[4], 10) : 8;
       const sigs: LdfFrameSignal[] = [];
       for (const stmt of sub.body.split(';')) {
         const sm = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([0-9]+)\s*$/.exec(stmt.trim());
@@ -194,8 +210,8 @@ export function parseLdf(text: string): ParsedLdf {
         kind,
         name: hdr[1],
         id: parseIntAuto(hdr[2]),
-        publisher: hdr[3],
-        sizeBytes: parseInt(hdr[4], 10),
+        publisher,
+        sizeBytes,
         signals: sigs,
       });
     }
