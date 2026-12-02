@@ -313,7 +313,9 @@ export function parseLdf(text: string): ParsedLdf {
     }
   }
 
-  const extraKeywords = ['Diagnostic_signals', 'Diagnostic_frames', 'Sporadic_frames', 'Event_triggered_frames', 'Signal_groups'];
+  // Diagnostic_signals is parsed into d.signals above; keeping it in
+  // extraBlocks would emit a duplicate block in serializeLdf.
+  const extraKeywords = ['Diagnostic_frames', 'Sporadic_frames', 'Event_triggered_frames', 'Signal_groups'];
   const extraBlocks: { keyword: string; body: string }[] = [];
   for (const kw of extraKeywords) {
     const blk = extractBlock(clean, kw);

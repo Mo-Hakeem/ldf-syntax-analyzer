@@ -204,7 +204,7 @@ function generateCHeader() {
       const p = 'LIN_' + up + '_' + sup;
       lines.push('#define ' + p + '_OFFSET ' + fs.offsetBits + 'u');
       lines.push('#define ' + p + '_BITS ' + bits + 'u');
-      lines.push('#define ' + p + '_MASK ' + (bits >= 32 ? '0xFFFFFFFFu' : ((1 << bits) - 1) + 'u'));
+      lines.push('#define ' + p + '_MASK ' + (bits >= 32 ? '0xFFFFFFFFu' : ((2 ** bits) - 1).toString(16).toUpperCase().replace(/^/, '0x') + 'u'));
     }
     lines.push('');
   }
