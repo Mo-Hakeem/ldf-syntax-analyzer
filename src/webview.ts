@@ -520,8 +520,16 @@ function renderEncodings(q) {
     );
 
   if (!editMode) {
-    let html = '<table><thead><tr><th style="width:180px;">Encoding</th><th style="width:110px;">Type</th><th>Definition / Enum Values</th><th style="width:90px;">Unit</th></tr></thead><tbody>';
+    let html = '<table><thead><tr><th style="width:180px;">Encoding</th><th style="width:110px;">Type</th><th>Definition / Enum Values</th><th style="width:90px;">Unit</th><th style="width:170px;">Used in frames</th></tr></thead><tbody>';
+    const sigEnc = new Map(DATA.signals.map(s => [s.name, s.encoding || '']));
     for (const { e } of rows) {
+      const usedFrames = [];
+      for (const f of DATA.frames) {
+        if (f.signals.some(fs => sigEnc.get(fs.name) === e.name)) usedFrames.push(f.name);
+      }
+      const usedHtml = usedFrames.length
+        ? esc(usedFrames.slice(0, 4).join(', ')) + (usedFrames.length > 4 ? ' <span class="muted">+' + (usedFrames.length - 4) + '</span>' : '')
+        : '<span class="muted">-</span>';
       const kinds = Array.from(new Set(e.items.map(i => i.kind)));
       const typeHtml = kinds.map(k => '<span class="pill mono" style="margin-right:4px;">' + esc(k) + '</span>').join('') || '<span class="muted">-</span>';
       const units = Array.from(new Set(e.items.map(i => i.unit).filter(Boolean)));
@@ -548,6 +556,7 @@ function renderEncodings(q) {
         '<td>' + typeHtml + '</td>' +
         '<td>' + (defParts.join('') || '<span class="muted">-</span>') + '</td>' +
         '<td class="mono val-hex">' + esc(units.join(', ') || '-') + '</td>' +
+        '<td class="mono">' + usedHtml + '</td>' +
       '</tr>';
     }
     html += '</tbody></table>';
