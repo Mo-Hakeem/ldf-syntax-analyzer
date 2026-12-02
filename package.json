@@ -52,7 +52,9 @@
         "command": "ldf.openAnalyzer",
         "title": "Open LDF Network Analyzer",
         "icon": "$(graph)"
-      }
+      },
+      { "command": "ldf.setBaseline", "title": "Set LDF Baseline for Diff" },
+      { "command": "ldf.clearBaseline", "title": "Clear LDF Baseline" }
     ],
     "menus": {
       "editor/title": [

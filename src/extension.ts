@@ -1,6 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { parseLdf } from './parser';
+import { diffLdf, parseLdf } from './parser';
 import { getLdfWebviewContent } from './webview';
 
 const LDF_KEYWORD_DOCS: Record<string, string> = {
@@ -113,6 +113,19 @@ class LdfHoverProvider implements vscode.HoverProvider {
 class LdfViewProvider implements vscode.CustomTextEditorProvider {
   public static readonly viewType = 'ldf.ldfView';
 
+  constructor(private context: vscode.ExtensionContext) {}
+
+  private async computeBaselineDiff(parsed: ReturnType<typeof parseLdf>) {
+    const bp = this.context.workspaceState.get<string>('ldf.baseline');
+    if (!bp) return undefined;
+    try {
+      const raw = await vscode.workspace.fs.readFile(vscode.Uri.file(bp));
+      return diffLdf(parsed, parseLdf(Buffer.from(raw).toString('utf8')));
+    } catch {
+      return undefined;
+    }
+  }
+
   public async resolveCustomTextEditor(
     document: vscode.TextDocument,
     webviewPanel: vscode.WebviewPanel,
@@ -122,7 +135,8 @@ class LdfViewProvider implements vscode.CustomTextEditorProvider {
     const baseName = path.basename(document.uri.fsPath) || document.uri.fsPath;
 
     const initialParsed = parseLdf(document.getText());
-    webviewPanel.webview.html = getLdfWebviewContent(initialParsed, baseName, false);
+    const initialDiff = await this.computeBaselineDiff(initialParsed);
+    webviewPanel.webview.html = getLdfWebviewContent(initialParsed, baseName, false, initialDiff);
 
     const msgSub = webviewPanel.webview.onDidReceiveMessage(async (msg) => {
       if (!msg || typeof msg !== 'object') return;
@@ -151,9 +165,11 @@ class LdfViewProvider implements vscode.CustomTextEditorProvider {
         changeTimer = undefined;
         try {
           const parsed = parseLdf(document.getText());
-          void webviewPanel.webview.postMessage({
-            type: 'update',
-            payload: { fileName: baseName, ...parsed },
+          void this.computeBaselineDiff(parsed).then((baselineDiff) => {
+            void webviewPanel.webview.postMessage({
+              type: 'update',
+              payload: { fileName: baseName, ...parsed, baselineDiff },
+            });
           });
         } catch {
           // Keep the last good payload when the in-progress text does not parse.
@@ -234,7 +250,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidCloseTextDocument((d) => ldfDiagnostics.delete(d.uri)),
     vscode.languages.registerDocumentSymbolProvider(selector, new LdfSymbolProvider()),
     vscode.languages.registerHoverProvider(selector, new LdfHoverProvider()),
-    vscode.window.registerCustomEditorProvider(LdfViewProvider.viewType, new LdfViewProvider(), {
+    vscode.window.registerCustomEditorProvider(LdfViewProvider.viewType, new LdfViewProvider(context), {
       webviewOptions: { retainContextWhenHidden: true },
     }),
     vscode.commands.registerCommand('ldf.openAnalyzer', async (uri?: vscode.Uri) => {
@@ -242,6 +258,17 @@ export function activate(context: vscode.ExtensionContext): void {
       if (target) {
         await vscode.commands.executeCommand('vscode.openWith', target, LdfViewProvider.viewType);
       }
+    }),
+    vscode.commands.registerCommand('ldf.setBaseline', async () => {
+      const uris = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { 'LDF files': ['ldf'] } });
+      if (uris && uris[0]) {
+        await context.workspaceState.update('ldf.baseline', uris[0].fsPath);
+        vscode.window.showInformationMessage('LinMap baseline set: ' + uris[0].fsPath);
+      }
+    }),
+    vscode.commands.registerCommand('ldf.clearBaseline', async () => {
+      await context.workspaceState.update('ldf.baseline', undefined);
+      vscode.window.showInformationMessage('LinMap baseline cleared.');
     })
   );
 }

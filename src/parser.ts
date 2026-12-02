@@ -336,6 +336,44 @@ export function parseLdf(text: string): ParsedLdf {
   };
 }
 
+export interface LdfDiff {
+  addedFrames: string[];
+  removedFrames: string[];
+  changedFrames: { name: string; addedSignals: string[]; removedSignals: string[] }[];
+  addedSignals: string[];
+  removedSignals: string[];
+  addedSchedules: string[];
+  removedSchedules: string[];
+}
+
+export function diffLdf(current: ParsedLdf, baseline: ParsedLdf): LdfDiff {
+  const cf = new Map(current.frames.map((f) => [f.name, f]));
+  const bf = new Map(baseline.frames.map((f) => [f.name, f]));
+  const cs = new Set(current.signals.map((s) => s.name));
+  const bs = new Set(baseline.signals.map((s) => s.name));
+  const csc = new Set(current.schedules.map((s) => s.name));
+  const bsc = new Set(baseline.schedules.map((s) => s.name));
+  const changedFrames: LdfDiff['changedFrames'] = [];
+  for (const [name, f] of cf) {
+    const b = bf.get(name);
+    if (!b) continue;
+    const cfs = new Set(f.signals.map((x) => x.name));
+    const bfs = new Set(b.signals.map((x) => x.name));
+    const addedSignals = [...cfs].filter((n) => !bfs.has(n));
+    const removedSignals = [...bfs].filter((n) => !cfs.has(n));
+    if (addedSignals.length || removedSignals.length) changedFrames.push({ name, addedSignals, removedSignals });
+  }
+  return {
+    addedFrames: [...cf.keys()].filter((n) => !bf.has(n)),
+    removedFrames: [...bf.keys()].filter((n) => !cf.has(n)),
+    changedFrames,
+    addedSignals: [...cs].filter((n) => !bs.has(n)),
+    removedSignals: [...bs].filter((n) => !cs.has(n)),
+    addedSchedules: [...csc].filter((n) => !bsc.has(n)),
+    removedSchedules: [...bsc].filter((n) => !csc.has(n)),
+  };
+}
+
 export function serializeLdf(d: ParsedLdf): string {
   const lines: string[] = [];
   lines.push('LIN_description_file;');

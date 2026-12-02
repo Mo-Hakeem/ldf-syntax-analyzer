@@ -1,7 +1,7 @@
 import { ParsedLdf } from './parser';
 
-export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string, editable = true): string {
-  const payload = JSON.stringify({ fileName, ...parsed }).replace(/<\//g, '<\\/');
+export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string, editable = true, baselineDiff?: unknown): string {
+  const payload = JSON.stringify({ fileName, ...parsed, baselineDiff }).replace(/<\//g, '<\\/');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -611,15 +611,33 @@ function renderEncodings(q) {
   return html;
 }
 
+function diffBannerHtml() {
+  const d = DATA.baselineDiff;
+  if (!d) return '';
+  const parts = [];
+  const list = (label, items, color) => items && items.length ? '<span style="color:' + color + ';">' + label + ' ' + items.length + '</span> ' + esc(items.slice(0, 6).join(', ')) + (items.length > 6 ? '…' : '') : '';
+  parts.push(list('+' , d.addedFrames, '#6a9955'));
+  parts.push(list('-', d.removedFrames, '#f48771'));
+  parts.push(list('~frames', (d.changedFrames || []).map(c => c.name), '#dcdcaa'));
+  parts.push(list('+sig', d.addedSignals, '#6a9955'));
+  parts.push(list('-sig', d.removedSignals, '#f48771'));
+  parts.push(list('+sched', d.addedSchedules, '#6a9955'));
+  parts.push(list('-sched', d.removedSchedules, '#f48771'));
+  const txt = parts.filter(Boolean).join(' &nbsp;|&nbsp; ');
+  return '<div class="warn-banner" style="margin-bottom:8px;"><strong>LDF baseline diff:</strong> ' + (txt || 'No differences vs baseline.') + '</div>';
+}
+
 function render() {
   titleEl.textContent = DATA.fileName;
   renderTabs();
   const q = searchEl.value.trim().toLowerCase();
-  if (activeTab === 'overview') contentEl.innerHTML = renderOverview(q);
-  else if (activeTab === 'frames') contentEl.innerHTML = renderFrames(q);
-  else if (activeTab === 'signals') contentEl.innerHTML = renderSignals(q);
-  else if (activeTab === 'schedules') contentEl.innerHTML = renderSchedules(q);
-  else contentEl.innerHTML = renderEncodings(q);
+  let html;
+  if (activeTab === 'overview') html = renderOverview(q);
+  else if (activeTab === 'frames') html = renderFrames(q);
+  else if (activeTab === 'signals') html = renderSignals(q);
+  else if (activeTab === 'schedules') html = renderSchedules(q);
+  else html = renderEncodings(q);
+  contentEl.innerHTML = diffBannerHtml() + html;
 }
 
 tabsEl.addEventListener('click', (e) => {
