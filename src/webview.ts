@@ -133,6 +133,11 @@ export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string, editab
     border-radius: 3px; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity 0.15s;
   }
   #toast.show { opacity: 1; }
+  .ldf-codec { margin-top:8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .ldf-codec input.ldf-pay { width:260px; }
+  .ldf-out { width:100%; display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .ldf-sv { display:inline-flex; gap:4px; align-items:center; }
+  .ldf-sv input { width:70px; }
 </style>
 </head>
 <body>
@@ -156,6 +161,7 @@ const vscode = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : nul
 let DATA = ${payload};
 let activeTab = 'overview';
 let editMode = false;
+const frameSigs = {};
 let collapsedFrames = new Set();
 let collapsedSchedules = new Set();
 
@@ -357,6 +363,9 @@ function renderFrames(q) {
     html += '<div class="muted" style="margin-bottom:6px;">Showing 250 of ' + rows.length.toLocaleString() + ' frames (use filter to narrow)</div>';
   }
   const sigMap = new Map(DATA.signals.map(s => [s.name, s]));
+  DATA.frames.forEach((f, i) => {
+    frameSigs[i] = f.signals.map(s => ({ n: s.name, o: s.offsetBits, z: sigMap.get(s.name)?.sizeBits ?? s.sizeBits ?? 8 }));
+  });
 
   for (const { f, idx } of rows.slice(0, 250)) {
     const idHex = '0x' + (f.id >>> 0).toString(16).toUpperCase().padStart(2, '0');
@@ -425,6 +434,7 @@ function renderFrames(q) {
       }
     });
     html += '</tbody></table>';
+    html += frameCodecHtml(idx);
     }
     html += '</div>';
   }
@@ -762,6 +772,59 @@ window.addEventListener('message', (e) => {
     syncStatusEl.textContent = '';
     render();
   }
+});
+function frameCodecHtml(idx) {
+  const sigs = frameSigs[idx] || [];
+  if (!sigs.length) return '';
+  return '<div class="ldf-codec" data-fidx="' + idx + '">' +
+    '<input class="ldf-pay" type="text" placeholder="payload hex">' +
+    '<button class="ldf-dec" type="button">Decode</button>' +
+    '<button class="ldf-enc" type="button">Encode</button>' +
+    '<div class="ldf-out"></div></div>';
+}
+function ldfBitsGet(bytes, bit, nbits) {
+  let v = 0;
+  for (let k = 0; k < nbits; k++) {
+    const p = bit + k;
+    const byte = bytes[p >> 3] || 0;
+    v |= ((byte >> (p & 7)) & 1) << k;
+  }
+  return v >>> 0;
+}
+function ldfParseHex(s) {
+  let h = String(s || '').replace(/[^0-9a-fA-F]/g, '');
+  if (h.length % 2) h += '0';
+  const out = [];
+  for (let i = 0; i < h.length; i += 2) out.push(parseInt(h.substr(i, 2), 16));
+  return out;
+}
+function ldfDecode(panel) {
+  const sigs = frameSigs[parseInt(panel.dataset.fidx, 10)] || [];
+  const bytes = ldfParseHex(panel.querySelector('.ldf-pay').value);
+  panel.querySelector('.ldf-out').innerHTML = sigs.map(s =>
+    '<span class="ldf-sv"><span class="muted">' + esc(s.n) + '</span><input class="ldf-svin" data-o="' + s.o + '" data-z="' + s.z + '" value="' + ldfBitsGet(bytes, s.o, s.z) + '"></span>'
+  ).join('');
+}
+function ldfEncode(panel) {
+  const sigs = frameSigs[parseInt(panel.dataset.fidx, 10)] || [];
+  const nbytes = Math.max(1, ...sigs.map(s => Math.ceil((s.o + s.z) / 8)));
+  const bytes = new Array(nbytes).fill(0);
+  for (const inp of panel.querySelectorAll('.ldf-svin')) {
+    const o = parseInt(inp.dataset.o, 10), z = parseInt(inp.dataset.z, 10);
+    const v = (parseInt(inp.value, 10) || 0) >>> 0;
+    for (let k = 0; k < z; k++) {
+      const p = o + k;
+      if (p >= nbytes * 8) break;
+      if ((v >>> k) & 1) bytes[p >> 3] |= (1 << (p & 7)); else bytes[p >> 3] &= ~(1 << (p & 7));
+    }
+  }
+  panel.querySelector('.ldf-pay').value = bytes.map(b => b.toString(16).padStart(2, '0')).join(' ').toUpperCase();
+}
+contentEl.addEventListener('click', (e) => {
+  const d = e.target.closest('.ldf-dec');
+  const n = e.target.closest('.ldf-enc');
+  if (d) { const p = d.closest('.ldf-codec'); if (p) ldfDecode(p); }
+  if (n) { const p = n.closest('.ldf-codec'); if (p) ldfEncode(p); }
 });
 render();
 </script>
