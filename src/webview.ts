@@ -305,6 +305,14 @@ function renderOverview(q) {
     }
     html += '</tbody></table>';
   }
+
+  const extras = (DATA.extraBlocks || []).filter(b => !q || b.keyword.toLowerCase().includes(q) || b.body.toLowerCase().includes(q));
+  if (extras.length) {
+    html += '<div class="section-bar"><h3>Additional LIN Blocks (' + extras.length + ')</h3></div>';
+    for (const b of extras) {
+      html += '<div class="card" style="margin-bottom:8px;"><div class="sec-name mono" style="font-size:13px;margin-bottom:4px;">' + esc(b.keyword) + '</div><pre class="mono" style="margin:0;white-space:pre-wrap;font-size:11px;color:var(--vscode-descriptionForeground,#aaa);">' + esc(b.body) + '</pre></div>';
+    }
+  }
   return html;
 }
 
