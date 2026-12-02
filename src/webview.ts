@@ -140,6 +140,9 @@ export function getLdfWebviewContent(parsed: ParsedLdf, fileName: string, editab
   .ldf-sv input { width:70px; }
   .sch-timeline { display:flex; height:22px; border-radius:4px; overflow:hidden; margin-top:8px; border:1px solid var(--vscode-panel-border,#3c3c3c); }
   .sch-slot { display:flex; align-items:center; justify-content:center; font-size:9px; color:#fff; overflow:hidden; white-space:nowrap; min-width:2px; }
+  .bit-matrix { display:grid; grid-template-columns:repeat(16,1fr); gap:1px; margin-top:6px; max-width:680px; }
+  .bit-mx { height:14px; border-radius:2px; font-size:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .bit-mx-empty { background:rgba(128,128,128,0.08); }
 </style>
 </head>
 <body>
@@ -421,6 +424,7 @@ function renderFrames(q) {
           '</div>';
         }).join('') +
       '</div>' +
+      frameBitMatrixHtml(idx) +
       '<table style="margin-top:8px;margin-bottom:0;"><thead><tr><th>Mapped Signal</th><th class="num" style="width:110px;">Offset (bits)</th><th class="num" style="width:90px;">Size (bits)</th>' + (editMode ? '<th style="width:40px;"></th>' : '') + '</tr></thead><tbody>';
     f.signals.forEach((s, sIdx) => {
       const sz = sigMap.get(s.name)?.sizeBits ?? s.sizeBits ?? '-';
@@ -500,6 +504,21 @@ function renderSchedules(q) {
   return html;
 }
 
+function frameBitMatrixHtml(idx) {
+  const sigs = frameSigs[idx] || [];
+  if (!sigs.length) return '';
+  const palette = ['#4ec9b0','#ce9178','#569cd6','#dcdcaa','#c586c0','#f48771','#6a9955','#d16969'];
+  const owner = new Array(64).fill(null);
+  sigs.forEach((s, i) => {
+    for (let p = s.o; p < s.o + s.z && p < 64; p++) if (p >= 0) owner[p] = i;
+  });
+  const cells = owner.map((si, p) => {
+    if (si === null) return '<div class="bit-mx bit-mx-empty" title="bit ' + p + '"></div>';
+    const s = sigs[si];
+    return '<div class="bit-mx" style="background:' + palette[si % palette.length] + ';color:#0b0b0b;" title="bit ' + p + ' — ' + esc(s.n) + '">' + p + '</div>';
+  }).join('');
+  return '<div class="bit-matrix">' + cells + '</div>';
+}
 function scheduleTimelineHtml(sc) {
   const total = sc.entries.reduce((a, e) => a + (Number(e.delayMs) || 0), 0);
   if (!total) return '';
@@ -528,7 +547,7 @@ function renderEncodings(q) {
         if (f.signals.some(fs => sigEnc.get(fs.name) === e.name)) usedFrames.push(f.name);
       }
       const usedHtml = usedFrames.length
-        ? esc(usedFrames.slice(0, 4).join(', ')) + (usedFrames.length > 4 ? ' <span class="muted">+' + (usedFrames.length - 4) + '</span>' : '')
+        ? usedFrames.slice(0, 4).map(n => '<span class="goto-frame mono" data-fname="' + esc(n) + '" style="cursor:pointer;text-decoration:underline dotted;">' + esc(n) + '</span>').join(', ') + (usedFrames.length > 4 ? ' <span class="muted">+' + (usedFrames.length - 4) + '</span>' : '')
         : '<span class="muted">-</span>';
       const kinds = Array.from(new Set(e.items.map(i => i.kind)));
       const typeHtml = kinds.map(k => '<span class="pill mono" style="margin-right:4px;">' + esc(k) + '</span>').join('') || '<span class="muted">-</span>';
@@ -845,6 +864,8 @@ function ldfEncode(panel) {
   panel.querySelector('.ldf-pay').value = bytes.map(b => b.toString(16).padStart(2, '0')).join(' ').toUpperCase();
 }
 contentEl.addEventListener('click', (e) => {
+  const g = e.target.closest('.goto-frame');
+  if (g) { activeTab = 'frames'; searchEl.value = g.dataset.fname || ''; render(); return; }
   const d = e.target.closest('.ldf-dec');
   const n = e.target.closest('.ldf-enc');
   if (d) { const p = d.closest('.ldf-codec'); if (p) ldfDecode(p); }
